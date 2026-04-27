@@ -19,7 +19,7 @@ export function LoginForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const from = (location.state as { from?: { pathname: string } })?.from?.pathname ?? ROUTES.DASHBOARD;
+  const from = (location.state as { from?: { pathname: string } })?.from?.pathname ?? '/';
 
   const { values, errors, touched, handleChange, handleBlur, validate } = useForm(
     { email: '', password: '' },

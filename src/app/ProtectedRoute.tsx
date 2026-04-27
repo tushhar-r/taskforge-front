@@ -17,7 +17,7 @@ export function ProtectedRoute({ redirectAuthenticated = false }: ProtectedRoute
   }
 
   if (redirectAuthenticated && isAuthenticated) {
-    return <Navigate to={ROUTES.DASHBOARD} replace />;
+    return <Navigate to="/" replace />;
   }
 
   if (!redirectAuthenticated && !isAuthenticated) {

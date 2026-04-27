@@ -1,35 +1,57 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { ROUTES } from '@/constants';
+import { Permission } from '@/types';
 import { classNames, getInitials } from '@/utils';
 
-const NAV_ITEMS = [
-  {
-    label: 'Dashboard',
-    to: ROUTES.DASHBOARD,
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-        <rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
-        <rect x="11" y="1" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
-        <rect x="1" y="11" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
-        <rect x="11" y="11" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Tasks',
-    to: ROUTES.TASKS,
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-        <path d="M3 5h12M3 9h8M3 13h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-] as const;
-
 export function Sidebar() {
-  const { user, logout } = useAuth();
+  const { user, hasPermission, logout } = useAuth();
   const navigate = useNavigate();
+
+  const navItems = [
+    ...(hasPermission(Permission.TIMESHEET_VIEW_PERSONAL)
+      ? [
+          {
+            label: 'My Timesheet',
+            to: ROUTES.DASHBOARD,
+            icon: (
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="11" y="1" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="1" y="11" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+                <rect x="11" y="11" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+            ),
+          },
+        ]
+      : []),
+    ...(hasPermission(Permission.TIMESHEET_MANAGE_TEAM)
+      ? [
+          {
+            label: 'Team Overview',
+            to: ROUTES.MANAGER,
+            icon: (
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M3 5h12M3 9h8M3 13h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            ),
+          },
+        ]
+      : []),
+    ...(hasPermission(Permission.MANAGE_USERS) || hasPermission(Permission.MANAGE_ROLES) || hasPermission(Permission.TEAM_WRITE) || hasPermission(Permission.CLIENT_WRITE)
+      ? [
+          {
+            label: 'Control Panel',
+            to: ROUTES.ADMIN,
+            icon: (
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M9 1v16M1 9h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            ),
+          },
+        ]
+      : []),
+  ];
 
   async function handleLogout() {
     await logout();
@@ -55,7 +77,7 @@ export function Sidebar() {
         <p className="px-2 mb-3 text-[10px] font-semibold uppercase tracking-widest text-slate-600 font-display">
           Workspace
         </p>
-        {NAV_ITEMS.map(item => (
+        {navItems.map(item => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -82,8 +104,13 @@ export function Sidebar() {
             {user ? getInitials(user.name) : '?'}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-slate-200 font-body leading-tight">
+            <p className="truncate text-sm font-medium text-slate-200 font-body leading-tight flex items-center gap-2">
               {user?.name ?? '—'}
+              {user?.role?.name && (
+                <span className="inline-flex items-center rounded-sm bg-forge-500/20 px-1.5 py-0.5 text-[opacity] text-[10px] font-medium text-forge-300 ring-1 ring-inset ring-forge-500/20 uppercase tracking-wider">
+                  {user.role.name}
+                </span>
+              )}
             </p>
             <p className="truncate text-xs text-slate-500 font-body">{user?.email ?? ''}</p>
           </div>

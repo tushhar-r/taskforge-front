@@ -21,9 +21,14 @@ const variantClasses: Record<ButtonVariant, string> = {
     'bg-transparent hover:bg-slate-800 active:bg-slate-700 text-slate-300 hover:text-white focus-visible:ring-slate-500',
   danger:
     'bg-rose-700 hover:bg-rose-600 active:bg-rose-800 text-white focus-visible:ring-rose-500',
+  success:
+    'bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white focus-visible:ring-emerald-500',
+  warning:
+    'bg-amber-600 hover:bg-amber-500 active:bg-amber-700 text-white focus-visible:ring-amber-500',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
+  xs: 'h-6  px-2  text-[10px] gap-1',
   sm: 'h-8  px-3  text-xs  gap-1.5',
   md: 'h-10 px-4  text-sm  gap-2',
   lg: 'h-12 px-6  text-base gap-2.5',

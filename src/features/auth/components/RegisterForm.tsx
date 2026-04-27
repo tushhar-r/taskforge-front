@@ -33,7 +33,7 @@ export function RegisterForm() {
     setIsLoading(true);
     try {
       await register({ name: values.name, email: values.email, password: values.password });
-      navigate(ROUTES.DASHBOARD, { replace: true });
+      navigate('/', { replace: true });
     } catch (err) {
       setServerError(
         err instanceof ApiClientError ? err.message : 'Something went wrong. Please try again.'

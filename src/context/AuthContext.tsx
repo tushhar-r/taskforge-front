@@ -9,7 +9,7 @@ import {
 } from "react";
 import { STORAGE_KEYS } from "@/constants";
 import { authService } from "@/services/authService";
-import type { AuthCredentials, RegisterCredentials, User } from "@/types";
+import type { AuthCredentials, RegisterCredentials, User, Permission } from "@/types";
 
 // ─── State ─────────────────────────────────────────────────────────────────────
 
@@ -63,6 +63,7 @@ const initialState: AuthState = {
 
 interface AuthContextValue extends AuthState {
   isAuthenticated: boolean;
+  hasPermission: (permission: Permission) => boolean;
   login: (credentials: AuthCredentials) => Promise<void>;
   register: (credentials: RegisterCredentials) => Promise<void>;
   logout: () => Promise<void>;
@@ -163,6 +164,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       ...state,
       isAuthenticated: !!state.token && !!state.user,
+      hasPermission: (permission: Permission) => {
+        const permissions = state.user?.role?.permissions;
+        const has = !!permissions && Array.isArray(permissions) && permissions.includes(permission);
+        
+        if (!has && state.user) {
+          console.debug(`[hasPermission] Check failed: ${permission}`, {
+            user: state.user.email,
+            role: state.user.role?.name,
+            available: permissions
+          });
+        }
+        
+        return has;
+      },
       login,
       register,
       logout,
